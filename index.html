@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>Elysium Wrapped — Glass year on-chain</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Sora:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    /* ═══════════════════════════════════════════
+       ELYSIUM WRAPPED — Glassmorphism
+       Frosted panels · soft light · sprinkle motion
+       ═══════════════════════════════════════════ */
+    :root {
+      --blue: #5B8CFF;
+      --cyan: #7DF0FF;
+      --yellow: #FFD56A;
+      --green: #5EFFC3;
+      --ink: #07101F;
+      --navy: #0A1428;
+      --navy-2: #12203A;
+      --white: #F7FBFF;
+      --coral: #FF6B7A;
+      --lilac: #C9B6FF;
+      --orange: #FFB070;
+      --glass: rgba(255, 255, 255, 0.1);
+      --glass-strong: rgba(255, 255, 255, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.28);
+      --glass-border-soft: rgba(255, 255, 255, 0.14);
+      --blur: blur(22px) saturate(160%);
+      --blur-sm: blur(14px) saturate(140%);
+      --shadow: 0 18px 50px rgba(3, 8, 20, 0.45);
+      --shadow-sm: 0 10px 28px rgba(3, 8, 20, 0.32);
+      --r-pill: 999px;
+      --r-card: 22px;
+      --r-phone: 34px;
+      --surface: transparent;
+      --phone-bg: rgba(255,255,255,0.12);
+      --text: var(--white);
+      --text-on-light: var(--ink);
+      --phone-w: 390px;
+      --phone-h: 740px;
+      --t-press: 120ms;
+    }
+
+    [data-theme="blue"]   { --phone-bg: linear-gradient(165deg, rgba(91,140,255,.28), rgba(125,240,255,.12)); --text: var(--white); }
+    [data-theme="green"]  { --phone-bg: linear-gradient(165deg, rgba(94,255,195,.26), rgba(91,140,255,.12)); --text: var(--white); }
+    [data-theme="yellow"] { --phone-bg: linear-gradient(165deg, rgba(255,213,106,.28), rgba(255,176,112,.12)); --text: var(--ink); }
+    [data-theme="lilac"]  { --phone-bg: linear-gradient(165deg, rgba(201,182,255,.3), rgba(91,140,255,.12)); --text: var(--white); }
+    [data-theme="coral"]  { --phone-bg: linear-gradient(165deg, rgba(255,107,122,.28), rgba(255,176,112,.1)); --text: var(--white); }
+    [data-theme="navy"]   { --phone-bg: linear-gradient(165deg, rgba(10,20,40,.72), rgba(91,140,255,.16)); --text: var(--white); }
+    [data-theme="orange"] { --phone-bg: linear-gradient(165deg, rgba(255,176,112,.3), rgba(255,213,106,.12)); --text: var(--ink); }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Sora", system-ui, sans-serif;
+      color: var(--white);
+      background: #050B18;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      overflow-x: hidden;
+      position: relative;
+      background:
+        radial-gradient(900px 520px at 12% -8%, rgba(91,140,255,.42), transparent 60%),
+        radial-gradient(780px 480px at 88% 8%, rgba(125,240,255,.22), transparent 55%),
+        radial-gradient(700px 520px at 70% 100%, rgba(255,213,106,.12), transparent 50%),
+        linear-gradient(160deg, #050B18 0%, #0A1630 45%, #07101F 100%);
+      background-attachment: fixed;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+      opacity: .35;
+      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    }
+
+    .atmosphere {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(40px); opacity: .55;
+      animation: orbFloat 18s ease-in-out infinite;
+    }
+    .orb-a { width: 340px; height: 340px; left: -80px; top: 12%; background: #5B8CFF; }
+    .orb-b { width: 280px; height: 280px; right: -60px; top: 28%; background: #7DF0FF; animation-delay: -6s; }
+    .orb-c { width: 220px; height: 220px; left: 40%; bottom: -40px; background: #FFD56A; opacity: .35; animation-delay: -11s; }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate3d(0,0,0) scale(1); }
+      50% { transform: translate3d(18px,-24px,0) scale(1.08); }
+    }
+
+    .sprinkles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 80;
+      overflow: hidden;
+    }
+    .sprinkle {
+      position: absolute; top: -12px;
+      width: 7px; height: 7px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: sprinkleFall linear forwards;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .sprinkle.is-round { border-radius: 50%; }
+    .sprinkle.is-diamond { transform: rotate(45deg); border-radius: 1px; }
+    @keyframes sprinkleFall {
+      0% { opacity: 0; transform: translate3d(0,-10px,0) rotate(0deg); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(var(--drift, 20px), 110vh, 0) rotate(360deg); }
+    }
+
+    ::selection { background: rgba(255,213,106,.45); color: #fff; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    .display {
+      font-family: "Syne", "Sora", sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+    }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; }
+
+    .block, .block-dark {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      color: var(--white);
+    }
+    .pill { border-radius: var(--r-pill); }
+    .card { border-radius: var(--r-card); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--white);
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--r-pill);
+      padding: 0.7rem 1.2rem;
+      cursor: pointer;
+      backdrop-filter: var(--blur-sm);
+      -webkit-backdrop-filter: var(--blur-sm);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--t-press) ease, box-shadow var(--t-press) ease, background var(--t-press) ease, border-color var(--t-press) ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover { transform: translateY(-2px); background: var(--glass-strong); }
+    .btn:active, .btn.is-pressed { transform: translateY(1px) scale(0.98); }
+    .btn-outline {
+      border: 1px solid var(--glass-border);
+      color: var(--white);
+      background: rgba(255,255,255,.06);
+    }
+    .btn-yellow {
+      background: linear-gradient(135deg, rgba(255,213,106,.95), rgba(255,176,112,.9));
+      color: var(--ink);
+      border: 1px solid rgba(255,255,255,.35);
+      box-shadow: 0 12px 30px rgba(255,213,106,.25);
+    }
+    .btn-black {
+      background: rgba(7,16,31,.72);
+      color: var(--white);
+      border: 1px solid var(--glass-border);
+    }
+    .btn-ghost-dark {
+      background: rgba(255,255,255,.1);
+      color: var(--white);
+      border: 1px solid var(--glass-border-soft);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .app {
+      min-height: 100dvh; display: flex; flex-direction: column;
+      position: relative; z-index: 1;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding: 0.85rem 1rem;
+      background: rgba(7, 16, 31, 0.45);
+      border-bottom: 1px solid var(--glass-border-soft);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      color: var(--white);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.55rem;
+      font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em;
+      min-width: 0; color: inherit; text-decoration: none;
+      position: relative; z-index: 62;
+      font-family: "Syne", sans-serif;
+    }
+    .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 12px;
+      background: linear-gradient(145deg, rgba(255,213,106,.95), rgba(125,240,255,.55));
+      border: 1px solid rgba(255,255,255,.4);
+      display: grid; place-items: center;
+      color: var(--ink); font-weight: 900; font-size: 0.85rem;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(255,213,106,.25);
+    }
+
+    .nav-toggle {
+      display: none; width: 44px; height: 44px;
+      align-items: center; justify-content: center;
+      background: var(--glass-strong); color: var(--white);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 14px; cursor: pointer; padding: 0;
+      flex-shrink: 0; position: relative; z-index: 62;
+      backdrop-filter: var(--blur-sm);
+      transition: transform 160ms ease, background 160ms ease;
+    }
+    .nav-toggle:active { transform: scale(0.96); }
+    .nav-toggle-bars { display: flex; flex-direction: column; gap: 5px; width: 18px; }
+    .nav-toggle-bars span {
+      display: block; height: 2.5px; width: 100%;
+      background: var(--white); border-radius: 2px;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+    }
+    .topbar.is-open .nav-toggle { background: rgba(255,255,255,.18); }
+    .topbar.is-open .nav-toggle-bars span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .topbar.is-open .nav-toggle-bars span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .topbar.is-open .nav-toggle-bars span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .nav-label { display: none; }
+    .topbar .btn { padding: 0.45rem 0.95rem; font-size: 0.8rem; }
+    .topbar .btn-sfx {
+      width: 40px; height: 40px; padding: 0; border-radius: 999px;
+      background: rgba(255,255,255,.08); box-shadow: none; color: #fff;
+      border: 1px solid var(--glass-border);
+    }
+    .topbar .btn-sfx.is-on {
+      background: linear-gradient(135deg, rgba(255,213,106,.95), rgba(94,255,195,.7));
+      color: var(--ink); border-color: rgba(255,255,255,.4);
+    }
+    .nav-backdrop { display: none; }
+
+    .ca-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.65rem; flex-wrap: wrap; padding: 0.55rem 1rem;
+      background: rgba(255,255,255,.08);
+      border-bottom: 1px solid var(--glass-border-soft);
+      backdrop-filter: var(--blur-sm);
+      -webkit-backdrop-filter: var(--blur-sm);
+      color: var(--white); font-size: 0.78rem; font-weight: 600;
+    }
+    .ca-meta { min-width: 0; flex: 1; }
+    .ca-bar .mono { font-size: 0.72rem; word-break: break-all; }
+    .ca-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; flex-shrink: 0; }
+    .ca-actions .btn {
+      background: rgba(7,16,31,.45); color: var(--white);
+      border: 1px solid var(--glass-border);
+      padding: 0.35rem 0.75rem; font-size: 0.72rem; box-shadow: none;
+    }
+
+    @media (max-width: 767px) {
+      .nav-toggle { display: inline-flex; }
+      .topbar-actions {
+        position: fixed; inset: 0; z-index: 55;
+        display: flex; flex-direction: column; align-items: stretch; justify-content: center;
+        gap: 0.85rem; padding: 5.5rem 1.35rem 2.5rem; margin: 0;
+        background: rgba(5,11,24,.72);
+        backdrop-filter: blur(28px) saturate(160%);
+        -webkit-backdrop-filter: blur(28px) saturate(160%);
+        border: 0; box-shadow: none;
+        transform: translateY(-110%); opacity: 0; visibility: hidden; pointer-events: none;
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease, visibility 420ms;
+      }
+      .topbar.is-open .topbar-actions {
+        transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto;
+      }
+      .topbar.is-open { border-bottom-color: transparent; background: rgba(7,16,31,.55); }
+      .nav-label {
+        display: block; position: relative; z-index: 1;
+        font-family: "Syne", sans-serif;
+        font-size: clamp(2.4rem, 12vw, 3.4rem);
+        line-height: 0.95; letter-spacing: -0.04em;
+        color: var(--yellow); margin-bottom: 0.75rem;
+        transform: translateY(24px); opacity: 0;
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+      }
+      .topbar.is-open .nav-label { transform: none; opacity: 1; transition-delay: 90ms; }
+      .topbar-actions .btn {
+        position: relative; z-index: 1; width: 100%; justify-content: flex-start;
+        padding: 1.05rem 1.15rem; font-size: 1.15rem;
+        border: 1px solid var(--glass-border); box-shadow: var(--shadow-sm);
+        background: rgba(255,255,255,.12); color: var(--white);
+        transform: translateY(28px); opacity: 0;
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+      }
+      .topbar.is-open .topbar-actions .btn { transform: none; opacity: 1; }
+      .topbar.is-open .topbar-actions .btn:nth-child(2) { transition-delay: 140ms; }
+      .topbar.is-open .topbar-actions .btn:nth-child(3) { transition-delay: 200ms; }
+      .topbar.is-open .topbar-actions .btn:nth-child(4) { transition-delay: 260ms; }
+      .topbar-actions .btn-outline { background: rgba(255,255,255,.12); border-color: var(--glass-border); color: var(--white); }
+      .topbar-actions .btn-sfx {
+        width: 100%; height: auto; border-radius: var(--r-pill);
+        justify-content: flex-start; padding: 1.05rem 1.15rem; gap: 0.75rem;
+        background: linear-gradient(135deg, rgba(255,213,106,.9), rgba(125,240,255,.45));
+        color: var(--ink); border: 1px solid rgba(255,255,255,.35);
+      }
+      .topbar-actions .btn-sfx::after { content: "Sound"; font-weight: 800; }
+      .topbar-actions .btn-sfx.is-on::after { content: "Sound on"; }
+      .topbar-actions .btn-sfx.is-on { background: linear-gradient(135deg, rgba(94,255,195,.9), rgba(125,240,255,.5)); }
+      .ca-bar { flex-direction: column; align-items: stretch; gap: 0.55rem; }
+      .ca-actions { width: 100%; }
+      .ca-actions .btn { flex: 1; justify-content: center; }
+      .brand-text { max-width: 42vw; }
+    }
+
+    @media (min-width: 768px) {
+      .topbar { padding: 0.85rem 1.25rem; position: relative; }
+      .brand { font-size: 1.05rem; }
+      .brand-text { max-width: none; }
+      .nav-toggle { display: none !important; }
+      .nav-label { display: none !important; }
+      .topbar-actions {
+        display: flex !important; position: static !important; inset: auto !important;
+        padding: 0 !important; border: 0 !important; box-shadow: none !important;
+        flex-direction: row !important; transform: none !important; opacity: 1 !important;
+        visibility: visible !important; pointer-events: auto !important; background: transparent !important;
+        backdrop-filter: none !important; gap: 0.55rem;
+      }
+      .topbar-actions .btn {
+        transform: none !important; opacity: 1 !important;
+        transition: transform var(--t-press) ease, box-shadow var(--t-press) ease !important;
+      }
+      .nav-backdrop { display: none !important; }
+      .ca-bar { padding: 0.55rem 1.25rem; font-size: 0.82rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .topbar-actions, .topbar-actions .btn, .nav-label, .nav-toggle-bars span, .orb, .sprinkle {
+        transition-duration: 0.01ms !important; transition-delay: 0ms !important; animation: none !important;
+      }
+    }
+
+    .view { display: none; flex: 1; }
+    .view.is-active { display: flex; flex-direction: column; }
+
+    .landing {
+      flex: 1; display: grid; grid-template-columns: 1fr; gap: 1.5rem;
+      padding: 1.15rem 1rem 2rem; align-items: start;
+      max-width: 1180px; margin: 0 auto; width: 100%;
+    }
+    @media (min-width: 960px) {
+      .landing {
+        grid-template-columns: minmax(0, 1.1fr) minmax(320px, 400px);
+        gap: 2.75rem; padding: 2rem 2rem 2.5rem; align-items: center;
+        min-height: calc(100dvh - 118px);
+      }
+    }
+
+    .now-playing {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.45rem 0.9rem;
+      background: rgba(255,255,255,.1);
+      color: var(--yellow);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--blur-sm);
+      font-size: 0.68rem; font-weight: 700; margin-bottom: 1rem;
+      text-transform: uppercase; letter-spacing: 0.06em; max-width: 100%;
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 9vw, 4.35rem);
+      color: var(--white); margin-bottom: 0.85rem; max-width: 12ch;
+      text-shadow: 0 10px 40px rgba(91,140,255,.25);
+    }
+    .hero-sub {
+      font-size: clamp(0.95rem, 2.8vw, 1.05rem);
+      line-height: 1.55; color: rgba(247,251,255,.78);
+      margin-bottom: 1.25rem; max-width: 36ch; font-weight: 400;
+    }
+
+    .wallet-row { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; width: 100%; }
+    .wallet-row .btn-yellow { width: 100%; }
+    @media (min-width: 560px) {
+      .wallet-row { flex-direction: row; align-items: stretch; }
+      .wallet-row .btn-yellow { width: auto; white-space: nowrap; padding-inline: 1.4rem; }
+    }
+
+    .wallet-field {
+      flex: 1; display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.95rem 1.15rem;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      color: var(--white);
+    }
+    .wallet-field input {
+      flex: 1; border: 0; background: transparent; outline: none;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.8rem; color: var(--white); min-width: 0; font-weight: 500;
+    }
+    .wallet-field input::placeholder { color: rgba(255,255,255,.4); }
+
+    .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; font-size: 0.88rem; }
+    .linkish {
+      background: none; border: 0; color: var(--cyan);
+      font: inherit; font-weight: 700; cursor: pointer;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+    .linkish:hover { color: var(--yellow); }
+    .fineprint { color: rgba(255,255,255,.58); font-size: 0.78rem; }
+
+    .counters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-top: 1.25rem; }
+    @media (min-width: 560px) { .counters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; } }
+    .counter-tile {
+      padding: 0.85rem 1rem; min-width: 0;
+      background: rgba(255,255,255,.08);
+      border: 1px solid var(--glass-border-soft);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: var(--blur-sm);
+      -webkit-backdrop-filter: var(--blur-sm);
+    }
+    @media (min-width: 560px) { .counter-tile { min-width: 8rem; } }
+    .counter-tile .label { font-size: 0.68rem; color: rgba(255,255,255,.55); margin-bottom: 0.2rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .counter-tile .value { font-size: 1.15rem; font-weight: 800; color: var(--yellow); }
+
+    .stage-wrap { display: flex; justify-content: center; align-items: center; }
+    .phone {
+      width: min(100%, var(--phone-w));
+      height: min(68dvh, var(--phone-h));
+      max-height: 720px;
+      border-radius: var(--r-phone);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.22);
+      background: var(--phone-bg), rgba(12, 22, 42, 0.55);
+      color: var(--white);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+      touch-action: none;
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      transition: background 320ms ease, color 280ms ease, box-shadow 280ms ease;
+    }
+    .phone::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(145deg, rgba(255,255,255,.16), transparent 42%, rgba(125,240,255,.06));
+      z-index: 1;
+    }
+    @media (max-width: 559px) {
+      .phone { width: 100%; height: min(74dvh, 640px); }
+      #viewStory .stage-wrap { padding: 0.65rem 0.75rem 1rem !important; }
+    }
+    @media (min-width: 960px) { .phone { height: min(78dvh, 700px); } }
+    .phone.is-dark { color: var(--white); }
+    .phone-notch {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      width: 96px; height: 8px; border-radius: 999px;
+      background: rgba(255,255,255,.28); z-index: 5;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.25);
+    }
+
+    .progress-row { display: flex; gap: 4px; padding: 24px 14px 8px; z-index: 4; }
+    .progress-seg {
+      flex: 1; height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,.18); position: relative; overflow: hidden;
+    }
+    .phone.is-dark .progress-seg { background: rgba(255,255,255,.2); }
+    .progress-seg .fill {
+      position: absolute; inset: 0 auto 0 0; width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow));
+      border-radius: inherit; box-shadow: 0 0 12px rgba(125,240,255,.45);
+    }
+    .phone.is-dark .progress-seg .fill { background: linear-gradient(90deg, var(--cyan), var(--yellow)); }
+    .progress-seg.is-done .fill { width: 100%; }
+
+    .controls-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 0.85rem 0.25rem; gap: 0.5rem; z-index: 4; position: relative;
+    }
+    .controls-bar .fineprint { color: inherit; opacity: 0.7; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center; padding: 0;
+      background: rgba(255,255,255,.12); color: var(--white);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow-sm);
+      backdrop-filter: var(--blur-sm);
+    }
+    .icon-btn svg { width: 14px; height: 14px; }
+
+    .slide-stack { flex: 1; position: relative; overflow: hidden; padding: 0.25rem 1.05rem 1.05rem; z-index: 2; }
+    .slide { display: none; flex-direction: column; height: 100%; }
+    .slide.is-active { display: flex; animation: slideIn .42s cubic-bezier(.22,1,.36,1); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px) scale(.985); }
+      to { opacity: 1; transform: none; }
+    }
+    .slide-kicker {
+      font-size: 0.72rem; font-weight: 700; opacity: 0.65;
+      margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .slide-title { font-size: clamp(1.55rem, 5.5vw, 2rem); margin-bottom: 0.75rem; color: inherit; }
+    .slide-joke { margin-top: auto; font-size: 0.9rem; line-height: 1.4; opacity: 0.72; padding-top: 0.65rem; font-weight: 500; }
+    .giant {
+      font-family: "Syne", sans-serif;
+      font-size: clamp(3.2rem, 14vw, 4.8rem);
+      letter-spacing: -0.04em; line-height: 0.9;
+    }
+
+    .screen-well {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1rem; text-align: center; gap: 0.7rem; min-height: 0;
+    }
+    .panel {
+      width: 100%; padding: 1rem;
+      background: rgba(7,16,31,.45); color: var(--white);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow-sm);
+      border-radius: var(--r-card); backdrop-filter: var(--blur-sm);
+    }
+    .panel-light { background: rgba(255,255,255,.14); color: var(--white); }
+
+    .tap-zones {
+      position: absolute; top: 52px; left: 0; right: 0; bottom: 28%;
+      display: grid; grid-template-columns: 1fr 1fr; z-index: 3;
+    }
+    .tap-zones button { border: 0; background: transparent; cursor: pointer; }
+    .action-stack { position: relative; z-index: 4; }
+
+    .percentile {
+      display: inline-flex; align-items: center;
+      padding: 0.4rem 0.85rem; font-size: 0.75rem; font-weight: 700;
+      background: rgba(255,255,255,.12); color: var(--yellow);
+      border: 1px solid var(--glass-border); border-radius: var(--r-pill);
+      backdrop-filter: var(--blur-sm);
+    }
+
+    .led-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; width: 100%; max-width: 220px; margin-top: 0.35rem; }
+    .led-dot {
+      aspect-ratio: 1; border-radius: 4px;
+      background: rgba(255,255,255,.1); border: 1px solid var(--glass-border-soft);
+    }
+    .led-dot.on { background: linear-gradient(135deg, var(--cyan), var(--yellow)); box-shadow: 0 0 10px rgba(125,240,255,.4); }
+
+    .dial {
+      width: 168px; height: 168px; border-radius: 50%;
+      position: relative; display: grid; place-items: center;
+      background: rgba(255,255,255,.12);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+      backdrop-filter: var(--blur-sm);
+    }
+    .dial-well {
+      width: 62%; height: 62%; border-radius: 50%;
+      background: linear-gradient(145deg, rgba(91,140,255,.7), rgba(125,240,255,.35));
+      border: 1px solid rgba(255,255,255,.3);
+    }
+    .needle {
+      position: absolute; width: 4px; height: 40%;
+      background: linear-gradient(var(--yellow), var(--cyan));
+      bottom: 50%; left: 50%; transform-origin: bottom center;
+      transform: translateX(-50%) rotate(-90deg); border-radius: 999px;
+    }
+    .orbit-ring {
+      position: absolute; inset: 14%; border-radius: 50%;
+      border: 1.5px dashed rgba(255,255,255,.35);
+      animation: orbitSpin 14s linear infinite;
+    }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+
+    .bridge { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 0.5rem; padding: 0.75rem 0; }
+    .bridge-node {
+      width: 76px; height: 76px; border-radius: 18px;
+      display: grid; place-items: center; text-align: center;
+      font-size: 0.65rem; font-weight: 800; padding: 0.35rem;
+      background: rgba(255,255,255,.12); border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm); color: var(--white); backdrop-filter: var(--blur-sm);
+    }
+    .bridge-track {
+      flex: 1; height: 10px; border-radius: 999px; position: relative;
+      background: rgba(255,255,255,.12); border: 1px solid var(--glass-border-soft);
+    }
+    .bridge-orb {
+      position: absolute; top: 50%; left: 0; width: 18px; height: 18px;
+      border-radius: 50%; background: linear-gradient(135deg, var(--yellow), var(--cyan));
+      border: 1px solid rgba(255,255,255,.5);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 14px rgba(125,240,255,.55);
+    }
+
+    .rank-list { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; }
+    .rank-row {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.65rem 0.85rem; font-size: 0.84rem;
+      background: rgba(255,255,255,.1); color: var(--white);
+      border: 1px solid var(--glass-border-soft); box-shadow: var(--shadow-sm);
+      border-radius: var(--r-pill); backdrop-filter: var(--blur-sm);
+    }
+    .rank-row.is-top { background: rgba(255,213,106,.22); border-color: rgba(255,213,106,.45); }
+    .rank-num { font-weight: 800; width: 1.2rem; }
+    .rank-name { flex: 1; font-weight: 700; text-align: left; }
+    .rank-val { font-weight: 700; font-size: 0.78rem; opacity: 0.7; }
+
+    .chart-well {
+      width: 100%; height: 150px; padding: 0.65rem;
+      background: rgba(255,255,255,.1); border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm); border-radius: var(--r-card);
+      backdrop-filter: var(--blur-sm);
+    }
+    .chart-well svg { width: 100%; height: 100%; overflow: visible; }
+    .chart-line { fill: none; stroke: var(--cyan); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(125,240,255,.45)); }
+    .chart-grid line { stroke: rgba(255,255,255,.12); stroke-width: 1; }
+
+    .token-glyph {
+      width: 110px; height: 110px; border-radius: 24px;
+      display: grid; place-items: center; font-size: 2.6rem; font-weight: 800;
+      background: linear-gradient(145deg, rgba(255,213,106,.9), rgba(125,240,255,.45));
+      color: var(--ink); border: 1px solid rgba(255,255,255,.4); box-shadow: var(--shadow);
+    }
+
+    .ouch-panel {
+      width: 100%; padding: 1.4rem 1rem; text-align: center;
+      background: rgba(255,107,122,.16); color: var(--yellow);
+      border: 1px solid rgba(255,107,122,.35); box-shadow: var(--shadow);
+      border-radius: var(--r-card); backdrop-filter: var(--blur-sm);
+    }
+
+    .hour-dial { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; width: 100%; max-width: 240px; }
+    .hour-seg {
+      aspect-ratio: 1; border-radius: 10px;
+      border: 1px solid var(--glass-border-soft);
+      background: rgba(255,255,255,.08);
+      font-size: 0.55rem; font-weight: 700; display: grid; place-items: center;
+    }
+    .hour-seg.is-pressed { background: rgba(255,255,255,.16); }
+    .hour-seg.is-winner {
+      background: linear-gradient(135deg, rgba(255,213,106,.9), rgba(125,240,255,.5));
+      color: var(--ink); box-shadow: 0 8px 18px rgba(255,213,106,.25);
+    }
+
+    .persona-card {
+      width: 100%; padding: 1.4rem 1.1rem; text-align: center;
+      background: rgba(255,255,255,.12); color: var(--white);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+      border-radius: var(--r-card); position: relative; overflow: hidden;
+      backdrop-filter: var(--blur); transform-style: preserve-3d;
+    }
+    .persona-icon {
+      width: 56px; height: 56px; margin: 0 auto 0.75rem;
+      border-radius: 16px; display: grid; place-items: center;
+      background: linear-gradient(145deg, rgba(255,213,106,.95), rgba(125,240,255,.5));
+      border: 1px solid rgba(255,255,255,.35); font-size: 1.5rem; color: var(--ink);
+    }
+    .persona-name { font-size: 1.7rem; margin-bottom: 0.45rem; }
+    .persona-line { font-size: 0.9rem; opacity: 0.75; line-height: 1.4; font-weight: 500; }
+
+    .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; width: 100%; margin: 0.35rem 0 0.75rem; }
+    .share-stat {
+      padding: 0.65rem 0.6rem; text-align: left;
+      background: rgba(255,255,255,.1); color: var(--white);
+      border: 1px solid var(--glass-border-soft); box-shadow: var(--shadow-sm);
+      border-radius: 16px; backdrop-filter: var(--blur-sm);
+    }
+    .share-stat .lab { font-size: 0.62rem; font-weight: 700; opacity: 0.55; text-transform: uppercase; letter-spacing: .04em; }
+    .share-stat .val { font-size: 0.95rem; font-weight: 800; margin-top: 0.12rem; }
+    .share-stat .val.neg { color: #FF8A96; }
+    .share-stat .val.pos { color: #7DFFC8; }
+
+    .coin-filters, .coin-ledger, .wl-strip { position: relative; z-index: 4; }
+    .coin-filters {
+      display: flex; gap: 0.35rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+      margin-bottom: 0.55rem; padding-bottom: 0.1rem;
+    }
+    .coin-filters::-webkit-scrollbar { display: none; }
+    .coin-filter {
+      flex-shrink: 0; border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,.08); color: var(--white);
+      font: inherit; font-weight: 700; font-size: 0.65rem;
+      padding: 0.35rem 0.65rem; border-radius: 999px; cursor: pointer;
+      backdrop-filter: var(--blur-sm);
+    }
+    .coin-filter.is-active {
+      background: linear-gradient(135deg, rgba(255,213,106,.9), rgba(125,240,255,.45));
+      color: var(--ink); border-color: rgba(255,255,255,.4);
+    }
+    .coin-ledger {
+      display: flex; flex-direction: column; gap: 0.4rem;
+      width: 100%; overflow-y: auto; max-height: 42vh; padding-right: 0.15rem;
+    }
+    .coin-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.65rem;
+      padding: 0.55rem 0.7rem;
+      background: rgba(255,255,255,.1); color: var(--white);
+      border: 1px solid var(--glass-border-soft); box-shadow: var(--shadow-sm);
+      border-radius: 16px; text-align: left; backdrop-filter: var(--blur-sm);
+    }
+    .coin-row.is-win { border-color: rgba(94,255,195,.45); }
+    .coin-row.is-loss, .coin-row.is-rug { border-color: rgba(255,107,122,.45); }
+    .coin-row.is-fumble { outline: 1px solid rgba(255,213,106,.7); outline-offset: 1px; }
+    .coin-head { display: flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; }
+    .coin-ticker { font-weight: 800; font-size: 0.88rem; }
+    .coin-venue { font-size: 0.62rem; font-weight: 600; opacity: 0.5; }
+    .coin-pnl { font-weight: 800; font-size: 0.85rem; justify-self: end; }
+    .coin-pnl.pos { color: #7DFFC8; }
+    .coin-pnl.neg { color: #FF8A96; }
+    .coin-meta { grid-column: 1 / -1; font-size: 0.62rem; font-weight: 500; opacity: 0.7; line-height: 1.35; }
+    .coin-meta strong { color: var(--white); opacity: 1; font-weight: 700; }
+    .wl-strip { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; width: 100%; margin-bottom: 0.55rem; }
+    .wl-cell {
+      padding: 0.45rem 0.5rem;
+      background: rgba(7,16,31,.4); color: var(--white);
+      border: 1px solid var(--glass-border-soft); border-radius: 14px; text-align: center;
+      backdrop-filter: var(--blur-sm);
+    }
+    .wl-cell .lab { font-size: 0.55rem; font-weight: 700; opacity: 0.65; text-transform: uppercase; }
+    .wl-cell .val { font-size: 0.85rem; font-weight: 800; margin-top: 0.1rem; }
+    .wl-cell.win .val { color: var(--green); }
+    .wl-cell.loss .val { color: var(--coral); }
+    .wl-cell.fumble .val { color: var(--yellow); }
+
+    .action-stack { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; margin-top: auto; }
+    .action-stack .btn { width: 100%; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .action-row .btn { font-size: 0.7rem; padding: 0.6rem 0.4rem; }
+
+    #previewPhone { color: var(--white); }
+    #previewPhone .btn-yellow { display: none; }
+    #previewPhone .btn-black { background: rgba(7,16,31,.65); }
+    #previewPhone.is-loading { --phone-bg: linear-gradient(165deg, rgba(255,213,106,.22), rgba(125,240,255,.12)); }
+    #previewPhone .preview-live { display: flex; flex-direction: column; gap: 0.55rem; height: 100%; }
+
+    .sk {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px; position: relative; overflow: hidden;
+    }
+    .sk::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+      transform: translateX(-100%); animation: sk-shine 1.25s ease-in-out infinite;
+    }
+    @keyframes sk-shine { 100% { transform: translateX(100%); } }
+    .sk-title { height: 1.6rem; width: 72%; }
+    .sk-line { height: 0.7rem; width: 88%; }
+    .sk-line.short { width: 54%; }
+    .sk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .sk-card { height: 3.1rem; }
+    .sk-btn { height: 2.4rem; width: 100%; border-radius: 999px; margin-top: auto; }
+    .preview-meta {
+      font-size: 0.68rem; font-weight: 600; opacity: .72;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    .loading-panel {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem; padding: 1rem 1rem 1.5rem; text-align: center; color: var(--white);
+      position: relative;
+    }
+    .loading-panel .phone {
+      color: var(--white);
+      width: min(var(--phone-w), 100%); max-width: 390px;
+      animation: phonePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes phonePulse {
+      0%, 100% { box-shadow: var(--shadow), 0 0 0 0 rgba(125,240,255,.0); }
+      50% { box-shadow: var(--shadow), 0 0 40px rgba(125,240,255,.22); }
+    }
+    .load-orbit {
+      width: 78px; height: 78px; border-radius: 50%;
+      position: relative; display: grid; place-items: center;
+      background: rgba(7,16,31,.45); border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm); color: var(--yellow); margin: 0 auto 0.35rem;
+      backdrop-filter: var(--blur-sm);
+    }
+    .load-count { font-size: 1.05rem; position: absolute; font-weight: 800; }
+    .load-bar {
+      height: 10px; width: 100%; border-radius: 999px;
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .load-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow), var(--green));
+      background-size: 200% 100%;
+      animation: barShine 2s linear infinite;
+      transition: width 0.25s ease-out;
+      box-shadow: 0 0 16px rgba(125,240,255,.45);
+    }
+    @keyframes barShine { to { background-position: 200% 0; } }
+    #loadStage { font-weight: 700; letter-spacing: 0.03em; margin: 0; opacity: 0.85; color: var(--cyan); }
+
+    .board {
+      max-width: 720px; margin: 0 auto; width: 100%;
+      padding: 1rem 1rem 2.5rem; color: var(--white);
+    }
+    @media (min-width: 768px) { .board { padding: 1rem 1.25rem 2.5rem; } }
+    .board h1 { font-size: clamp(1.85rem, 7vw, 2.8rem); margin-bottom: 0.35rem; color: var(--white); }
+    .board-sub { color: rgba(255,255,255,.7); margin-bottom: 1.15rem; font-size: 0.9rem; font-weight: 400; }
+    .board .linkish { color: var(--cyan); margin-bottom: 1rem; }
+
+    .tabs {
+      display: flex; gap: 0.4rem; flex-wrap: nowrap; margin-bottom: 1.1rem;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab {
+      flex-shrink: 0; border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,.08); color: var(--white);
+      font: inherit; font-weight: 700; font-size: 0.78rem;
+      padding: 0.55rem 0.9rem; border-radius: 999px; cursor: pointer;
+      backdrop-filter: var(--blur-sm);
+    }
+    .tab.is-active {
+      background: linear-gradient(135deg, rgba(255,213,106,.92), rgba(125,240,255,.5));
+      color: var(--ink); border-color: rgba(255,255,255,.4);
+    }
+    .board-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .board-row {
+      display: grid; grid-template-columns: 2rem 1fr auto; gap: 0.75rem;
+      align-items: center; padding: 0.9rem 1rem;
+      background: rgba(255,255,255,.08); border: 1px solid var(--glass-border-soft);
+      border-radius: 18px; box-shadow: var(--shadow-sm);
+      backdrop-filter: var(--blur-sm); transition: transform var(--t-press);
+    }
+    @media (min-width: 560px) {
+      .board-row { grid-template-columns: 2rem 1fr auto; gap: 0.85rem; padding: 0.95rem 1.15rem; }
+    }
+    .board-row:hover { transform: translateY(-2px); }
+    .board-row.is-1 { background: rgba(255,213,106,.14); border-color: rgba(255,213,106,.35); }
+    .board-rank { font-family: "Syne", sans-serif; font-size: 1.05rem; color: var(--yellow); line-height: 1; text-align: center; }
+    .board-addr { font-weight: 800; font-size: 0.92rem; letter-spacing: -0.02em; }
+    .board-desc { font-size: 0.72rem; color: rgba(255,255,255,.55); margin-top: 0.18rem; font-weight: 400; line-height: 1.3; }
+    .board-val {
+      font-family: "Syne", sans-serif; font-size: clamp(0.95rem, 3.5vw, 1.35rem);
+      color: var(--yellow); letter-spacing: -0.02em; white-space: nowrap;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(5,11,24,.62);
+      backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 1.25rem;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal {
+      width: min(100%, 420px); padding: 1.4rem 1.25rem; max-height: 85dvh; overflow: auto;
+      background: rgba(255,255,255,.12); color: var(--white);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow);
+      border-radius: var(--r-card);
+      backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    }
+    .modal h2 { font-size: 1.4rem; margin-bottom: 0.7rem; }
+    .modal p { font-size: 0.92rem; line-height: 1.5; margin-bottom: 0.7rem; font-weight: 400; }
+    .modal ul { padding-left: 1.1rem; font-size: 0.9rem; line-height: 1.5; margin-bottom: 1rem; font-weight: 400; }
+    .modal-actions { display: flex; justify-content: flex-end; }
+
+    .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+    .sphere {
+      position: absolute; border-radius: 3px; opacity: 0.95;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .orbit-ring, .phone, .load-bar-fill { animation: none !important; }
+    }
+  </style>
+</head>
+<body data-theme="blue">
+  <div class="atmosphere" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+  </div>
+  <div class="sprinkles" id="sprinkles" aria-hidden="true"></div>
+  <div class="app" id="app">
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#viewLanding" id="brandHome" aria-label="Elysium Wrapped home">
+        <div class="brand-mark" aria-hidden="true">E</div>
+        <span class="brand-text">Elysium Wrapped</span>
+      </a>
+      <button class="nav-toggle" type="button" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+      </button>
+      <nav class="topbar-actions" id="siteNav" aria-label="Primary">
+        <p class="nav-label" aria-hidden="true">Menu</p>
+        <button class="btn btn-outline" type="button" id="btnSpeedBoard">Speed board</button>
+        <button class="btn btn-outline" type="button" id="btnHow">How we count</button>
+        <button class="btn btn-outline btn-sfx" type="button" id="btnSfx" aria-label="Toggle click sounds" title="Sound off by default">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M19 9l-4 6M15 9l4 6"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <div class="ca-bar">
+      <div class="ca-meta">
+        <strong>LIVE</strong>
+        <span class="mono" id="caText"> · paste a wallet · scanning off</span>
+      </div>
+      <div class="ca-actions">
+        <button class="btn" type="button" id="btnCopyCa">Copy address</button>
+        <button class="btn" type="button" id="btnBuy">Open explorer</button>
+      </div>
+    </div>
+
+    <!-- LANDING -->
+    <section class="view is-active" id="viewLanding">
+      <div class="landing">
+        <div class="hero-copy">
+          <div class="now-playing pill" id="nowPlaying">SCAN READY</div>
+          <h1 class="display hero-title">Your Elysium year,<br/>from the chain.</h1>
+          <p class="hero-sub" id="heroSub">
+            Live explorer scan: txs, swaps, token ledger, rugs, PnL, peak hour. No mock numbers.
+          </p>
+          <div class="wallet-row">
+            <label class="wallet-field pill" for="walletInput">
+              <input id="walletInput" type="text" spellcheck="false" autocomplete="off"
+                placeholder="0x… paste an Elysium wallet"
+                value="0x9D0Ca43bc029056CcDC242066652d933123eBD1E" />
+            </label>
+            <button class="btn btn-yellow" type="button" id="btnWrap">Wrap my year</button>
+          </div>
+          <div class="hero-links">
+            <button class="linkish" type="button" id="btnSample">Rescan this wallet</button>
+            <span class="fineprint">Read-only. Live explorer data only.</span>
+          </div>
+          <div class="counters">
+            <div class="counter-tile card">
+              <div class="label">Wallets wrapped</div>
+              <div class="value mono" id="walletsWrapped">—</div>
+            </div>
+            <div class="counter-tile card">
+              <div class="label">Avg block time</div>
+              <div class="value mono">100 ms</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <div class="phone is-loading" id="previewPhone" aria-label="Live scanned wallet preview">
+            <div class="phone-notch"></div>
+            <div class="progress-row" id="previewProgress"></div>
+            <div class="slide-stack" id="previewStack">
+              <!-- filled by JS: skeleton → live scan -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOADING -->
+    <section class="view" id="viewLoading">
+      <div class="loading-panel">
+        <div class="phone" id="loadingPhone" aria-label="Scanning wallet">
+          <div class="phone-notch"></div>
+          <div class="slide-stack" style="padding:1rem;display:flex;flex-direction:column;gap:.55rem;height:100%">
+            <div class="load-orbit">
+              <div class="orbit-ring" aria-hidden="true"></div>
+              <div class="load-count mono" id="loadPct">0%</div>
+            </div>
+            <p class="display" style="font-size:1.35rem;margin:0">Full history scan…</p>
+            <p class="preview-meta" id="loadStage">on-chain · block 0 → tip</p>
+            <p class="preview-meta" id="loadDetail">from block 0 · this can take a bit</p>
+            <div class="load-bar" aria-hidden="true"><div class="load-bar-fill" id="loadBarFill"></div></div>
+            <div class="sk sk-line"></div>
+            <div class="sk sk-line short"></div>
+            <div class="sk-grid">
+              <div class="sk sk-card"></div><div class="sk sk-card"></div>
+              <div class="sk sk-card"></div><div class="sk sk-card"></div>
+              <div class="sk sk-card"></div><div class="sk sk-card"></div>
+            </div>
+            <div class="sk sk-btn"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section class="view" id="viewStory">
+      <div class="stage-wrap" style="flex:1;padding:1rem 1rem 1.5rem">
+        <div class="phone" id="storyPhone" role="region" aria-label="Year story">
+          <div class="phone-notch"></div>
+          <div class="progress-row" id="storyProgress"></div>
+          <div class="controls-bar">
+            <button class="btn icon-btn" type="button" id="btnPause" aria-label="Pause">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+            </button>
+            <span class="fineprint mono" id="slideIndexLabel">1 / —</span>
+            <button class="btn icon-btn" type="button" id="btnExitStory" aria-label="Exit story">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div class="slide-stack" id="slideStack"></div>
+          <div class="tap-zones" id="tapZones">
+            <button type="button" aria-label="Previous slide" id="tapPrev"></button>
+            <button type="button" aria-label="Next slide" id="tapNext"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPEED BOARD -->
+    <section class="view" id="viewBoard">
+      <div class="board">
+        <button class="linkish" type="button" id="btnBackHome">← Back</button>
+        <h1 class="display">Speed board</h1>
+        <p class="board-sub">Live leaderboard from wallets wrapped on this site.</p>
+        <div class="tabs" role="tablist" aria-label="Board categories">
+          <button class="tab is-active" role="tab" data-tab="worst" type="button">Worst PnL</button>
+          <button class="tab" role="tab" data-tab="best" type="button">Best PnL</button>
+          <button class="tab" role="tab" data-tab="aped" type="button">Most tokens</button>
+          <button class="tab" role="tab" data-tab="fumbles" type="button">Fumbles</button>
+        </div>
+        <div class="board-list" id="boardList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="howModal" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="modal">
+      <h2 class="display" id="howTitle">How we count</h2>
+      <p>Everything on this page is computed from the public Elysium explorer for the address you paste.</p>
+      <ul>
+        <li><strong>Tokens:</strong> non-quote ERC-20s you received or sent (WHYPE / USDC / KNTQ are quote).</li>
+        <li><strong>Buy / sell:</strong> meme + quote (or native HYPE) paired in the same tx / nearby block.</li>
+        <li><strong>Net HYPE:</strong> sum of soldHype − boughtHype across the ledger.</li>
+        <li><strong>Rugs:</strong> bought size with ~no exit value recovered.</li>
+        <li><strong>Fumbles:</strong> only when you sold and later ATH &gt; exit (skipped if you never sold).</li>
+        <li><strong>Peak hour:</strong> UTC hour with the most txs.</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn btn-yellow" type="button" id="howClose">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════
+       LIVE CONFIG — all story / board data from /api
+       ═══════════════════════════════════════════ */
+    const SITE = {
+      season: 2026,
+      demoAddress: "0x9D0Ca43bc029056CcDC242066652d933123eBD1E",
+      explorer: "https://elysium.kinetiq.xyz",
+      explorer: "https://elysium.kinetiq.xyz",
+      tradeUrl: "https://elysium.kinetiq.xyz",
+    };
+
+    const emptyWallet = () => ({
+      address: SITE.demoAddress,
+      short: "0xae55…837d",
+      txCount: 0,
+      swaps: 0,
+      ascendSwaps: 0,
+      launchesSniped: 0,
+      fastestSec: 0,
+      gasUsd: 0,
+      reverts: 0,
+      activeHour: 0,
+      bridges: 0,
+      bridgeIn: 0,
+      bridgeOut: 0,
+      bridgeVolHype: 0,
+      pairsUsed: { HYPE: 0, USDC: 0, KNTQ: 0 },
+      protocols: [],
+      coins: [],
+      activity: { buys: 0, sells: 0, dexSwaps: 0, bridges: 0, approvals: 0, failedSnipes: 0, houseStakes: 0 },
+      pnlPoints: [0, 0, 0, 0, 0, 0, 0, 0],
+      bestToken: "—",
+      bestPnl: 0,
+      worstToken: "—",
+      worstPnl: 0,
+      wins: 0,
+      losses: 0,
+      winRate: 0,
+      netHype: 0,
+      fumbledUsd: 0,
+      biggestFumble: null,
+      memesBought: 0,
+      memesSold: 0,
+      uniqueMemes: 0,
+      rugsEaten: 0,
+      persona: { name: "…", line: "Loading live chain data…", icon: "⏳" },
+    });
+
+    let WALLET = emptyWallet();
+    let BOARD = { fumbles: [], worst: [], best: [], aped: [] };
+    const WRAP_API = "/api/wrap";
+
+    /* ── Win / loss / fumble math (Trench Wrapped style) ── */
+    function fmtUsd(n) {
+      if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+      if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`;
+      return `$${Math.round(n)}`;
+    }
+    function fmtMc(n) {
+      if (n == null) return "—";
+      if (n >= 1e6) return `$${(n / 1e6).toFixed(1)}M`;
+      if (n >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
+      return `$${n}`;
+    }
+    function leftOnTableUsd(coin) {
+      if (!coin.soldUsd || !coin.exitMc || !coin.athMc || coin.exitMc <= 0) return 0;
+      if (coin.athMc <= coin.exitMc) return 0;
+      return coin.soldUsd * (coin.athMc / coin.exitMc - 1);
+    }
+    function enrichCoin(coin) {
+      const realized = coin.status === "open" ? (coin.markPnlHype || 0) : (coin.soldHype - coin.boughtHype);
+      const fumbled = leftOnTableUsd(coin);
+      return {
+        ...coin,
+        realizedPnlHype: Math.round(realized * 10) / 10,
+        fumbledUsd: Math.round(fumbled),
+        bought: (coin.boughtHype || 0) > 0 || coin.bought === true,
+        sold: (coin.soldHype || 0) > 0 || coin.sold === true,
+        isWin: coin.status === "win",
+        isLoss: coin.status === "loss" || coin.status === "rug",
+        isFumble: fumbled > 500,
+      };
+    }
+
+    function summarizeWallet(w) {
+      w.coins = (w.coins || []).map(enrichCoin);
+      w.tokensTraded = w.coins;
+      const closed = w.coins.filter(c => c.status !== "open");
+      const wins = closed.filter(c => c.realizedPnlHype > 0);
+      const losses = closed.filter(c => c.realizedPnlHype <= 0);
+      const rugs = w.coins.filter(c => c.status === "rug");
+      w.wins = wins.length;
+      w.losses = losses.length;
+      w.closedTrades = closed.length;
+      w.winRate = closed.length ? Math.round((wins.length / closed.length) * 100) : 0;
+      w.netHype = Math.round(w.coins.reduce((s, c) => s + c.realizedPnlHype, 0) * 10) / 10;
+      w.fumbledUsd = w.coins.reduce((s, c) => s + c.fumbledUsd, 0);
+      w.biggestFumble = [...w.coins].sort((a, b) => b.fumbledUsd - a.fumbledUsd)[0];
+      w.memesBought = w.coins.filter(c => c.bought).length;
+      w.memesSold = w.coins.filter(c => c.sold).length;
+      w.uniqueMemes = w.coins.length;
+      w.rugsEaten = rugs.length;
+      const best = [...w.coins].sort((a, b) => b.realizedPnlHype - a.realizedPnlHype)[0];
+      const worst = [...w.coins].sort((a, b) => a.realizedPnlHype - b.realizedPnlHype)[0];
+      if (best) { w.bestToken = best.ticker.replace("$", ""); w.bestPnl = best.realizedPnlHype; }
+      if (worst) { w.worstToken = worst.ticker.replace("$", ""); w.worstPnl = worst.realizedPnlHype; }
+      return w;
+    }
+
+    summarizeWallet(WALLET);
+
+    function filterCoins(filter) {
+      const coins = WALLET.coins;
+      switch (filter) {
+        case "bought": return coins.filter(c => c.bought);
+        case "sold": return coins.filter(c => c.sold);
+        case "wins": return coins.filter(c => c.isWin);
+        case "losses": return coins.filter(c => c.isLoss);
+        case "fumbles": return coins.filter(c => c.isFumble).sort((a, b) => b.fumbledUsd - a.fumbledUsd);
+        default: return coins;
+      }
+    }
+
+    function coinRowHTML(c) {
+      const pnlClass = c.realizedPnlHype >= 0 ? "pos" : "neg";
+      const pnlSign = c.realizedPnlHype > 0 ? "+" : "";
+      const rowClass = [
+        "coin-row",
+        c.isWin ? "is-win" : "",
+        c.isLoss ? (c.status === "rug" ? "is-rug" : "is-loss") : "",
+        c.isFumble ? "is-fumble" : "",
+      ].filter(Boolean).join(" ");
+      const athLine = c.exitMc
+        ? `exit ${fmtMc(c.exitMc)} → ATH ${fmtMc(c.athMc)}`
+        : `entry ${fmtMc(c.entryMc)} · ATH ${fmtMc(c.athMc)} · still open`;
+      const tableLine = c.fumbledUsd > 0
+        ? ` · <strong>left on table ${fmtUsd(c.fumbledUsd)}</strong>`
+        : "";
+      return `
+        <div class="${rowClass}">
+          <div class="coin-head">
+            <span class="coin-ticker">${c.ticker}</span>
+            <span class="coin-venue">${c.venue} · ${c.pair}</span>
+          </div>
+          <div class="coin-pnl ${pnlClass}">${pnlSign}${c.realizedPnlHype} HYPE</div>
+          <div class="coin-meta">
+            bought ${c.boughtHype} HYPE · sold ${c.soldHype || 0} HYPE
+            · ${athLine}${tableLine}
+          </div>
+        </div>`;
+    }
+
+    function renderCoinLedger(root, filter = "all") {
+      const list = filterCoins(filter);
+      const box = root.querySelector("#coinLedger");
+      if (!box) return;
+      box.innerHTML = list.length
+        ? list.map(coinRowHTML).join("")
+        : `<div class="coin-meta" style="padding:.5rem">No coins in this filter.</div>`;
+    }
+
+    /* Story deck is built from live WALLET fields only */
+    let SLIDES = [];
+
+    const state = {
+      view: "landing",
+      slide: 0,
+      paused: false,
+      sfx: false,
+      autoTimer: null,
+      progress: 0,
+      reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    };
+
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+    function setTheme(theme) {
+      document.body.dataset.theme = theme;
+      const phone = $("#storyPhone");
+      if (!phone) return;
+      phone.classList.toggle("is-dark", theme === "navy" || theme === "blue");
+    }
+
+    function showView(id) {
+      $$(".view").forEach(v => v.classList.remove("is-active"));
+      const map = { landing: "viewLanding", loading: "viewLoading", story: "viewStory", board: "viewBoard" };
+      $(`#${map[id]}`).classList.add("is-active");
+      state.view = id;
+      if (id === "landing" || id === "board" || id === "loading") {
+        document.body.dataset.theme = "blue";
+      }
+    }
+
+    let audioCtx = null;
+    function clickSfx() {
+      if (!state.sfx || state.reduced) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "square";
+        o.frequency.value = 280;
+        g.gain.value = 0.025;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start();
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+        o.stop(audioCtx.currentTime + 0.06);
+      } catch (_) {}
+    }
+
+    $$(".btn").forEach(btn => {
+      btn.addEventListener("pointerdown", () => btn.classList.add("is-pressed"));
+      btn.addEventListener("pointerup", () => btn.classList.remove("is-pressed"));
+      btn.addEventListener("pointerleave", () => btn.classList.remove("is-pressed"));
+    });
+
+    function buildProgress(container, count, activeIdx) {
+      if (!container) return;
+      container.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const seg = document.createElement("div");
+        seg.className = "progress-seg";
+        if (i < activeIdx) seg.classList.add("is-done");
+        if (i === activeIdx) seg.classList.add("is-active");
+        const fill = document.createElement("div");
+        fill.className = "fill";
+        if (i < activeIdx) fill.style.width = "100%";
+        if (i === activeIdx) fill.style.width = "40%";
+        seg.appendChild(fill);
+        container.appendChild(seg);
+      }
+    }
+
+    function pairLine(m) {
+      const p = m.pairsUsed || {};
+      const bits = ["HYPE", "USDC", "KNTQ"].map((k) => p[k] ? `${p[k]} ${k}` : null).filter(Boolean);
+      return bits.length ? bits.join(" · ") : "no quote pairs tagged";
+    }
+
+    function buildSlides(m) {
+      const slides = [];
+      const swaps = m.swaps ?? m.ascendSwaps ?? 0;
+      const persona = m.persona || { name: "Elysium wallet", line: "On-chain year.", icon: "🧭" };
+
+      slides.push({
+        id: "open",
+        theme: "green",
+        html: `
+          <div class="slide-kicker">Live scan</div>
+          <h2 class="display slide-title">${m.short}</h2>
+          <div class="screen-well">
+            <div class="panel">
+              <div class="giant" style="font-size:clamp(1.6rem,7vw,2.2rem);color:var(--yellow)">${persona.name}</div>
+            </div>
+            <div class="percentile">${m.txCount.toLocaleString()} txs · ${m.uniqueMemes} tokens</div>
+          </div>
+          <p class="slide-joke">${persona.line}</p>`,
+      });
+
+      slides.push({
+        id: "activity",
+        theme: "yellow",
+        html: `
+          <div class="slide-kicker">Activity</div>
+          <h2 class="display slide-title">You traded.</h2>
+          <div class="screen-well">
+            <div class="panel">
+              <div class="giant" data-count="${m.txCount}" style="color:var(--ink)">0</div>
+            </div>
+            <div class="led-grid" id="ledGrid"></div>
+            <div class="percentile">${swaps} swaps · ${m.tokenTransferCount || 0} transfers</div>
+          </div>
+          <p class="slide-joke">${pairLine(m)}. Gas $${Number(m.gasUsd || 0).toFixed(2)}.</p>`,
+        enhance: "activity",
+      });
+
+      slides.push({
+        id: "ledger",
+        theme: "lilac",
+        html: `
+          <div class="slide-kicker">Ledger</div>
+          <h2 class="display slide-title" style="font-size:1.35rem">Tokens · PnL</h2>
+          <div class="wl-strip">
+            <div class="wl-cell win"><div class="lab">Wins</div><div class="val">${m.wins || 0}</div></div>
+            <div class="wl-cell loss"><div class="lab">Losses</div><div class="val">${m.losses || 0}</div></div>
+            <div class="wl-cell fumble"><div class="lab">Win rate</div><div class="val">${m.winRate || 0}%</div></div>
+          </div>
+          <div class="coin-filters" id="coinFilters" role="tablist">
+            <button type="button" class="coin-filter is-active" data-filter="all">All</button>
+            <button type="button" class="coin-filter" data-filter="bought">Bought</button>
+            <button type="button" class="coin-filter" data-filter="sold">Sold</button>
+            <button type="button" class="coin-filter" data-filter="wins">Wins</button>
+            <button type="button" class="coin-filter" data-filter="losses">Losses</button>
+            <button type="button" class="coin-filter" data-filter="fumbles">Fumbles</button>
+          </div>
+          <div class="coin-ledger" id="coinLedger"></div>
+          <p class="slide-joke">${m.memesBought || 0} bought · ${m.memesSold || 0} sold · net ${m.netHype >= 0 ? "+" : ""}${m.netHype} HYPE</p>`,
+        enhance: "ledger",
+      });
+
+      slides.push({
+        id: "curve",
+        theme: "green",
+        html: `
+          <div class="slide-kicker">Curve</div>
+          <h2 class="display slide-title">Running PnL</h2>
+          <div class="chart-well">
+            <svg viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
+              <g class="chart-grid">
+                <line x1="0" y1="35" x2="300" y2="35"/><line x1="0" y1="70" x2="300" y2="70"/><line x1="0" y1="105" x2="300" y2="105"/>
+              </g>
+              <path class="chart-line" id="pnlPath" d="" />
+            </svg>
+          </div>
+          <p class="slide-joke">${m.wins || 0}W / ${m.losses || 0}L · net ${m.netHype >= 0 ? "+" : ""}${m.netHype} HYPE</p>`,
+        enhance: "pnl",
+      });
+
+      if ((m.rugsEaten || 0) > 0) {
+        slides.push({
+          id: "rugs",
+          theme: "coral",
+          html: `
+            <div class="slide-kicker">Damage</div>
+            <h2 class="display slide-title">Rugs eaten</h2>
+            <div class="screen-well">
+              <div class="giant" style="font-size:clamp(2.6rem,12vw,3.6rem)">${m.rugsEaten}</div>
+              <div class="percentile">worst $${m.worstToken || "—"} · ${m.worstPnl} HYPE</div>
+            </div>
+            <p class="slide-joke">Bought size with little or no exit. That’s the bag count.</p>`,
+        });
+      }
+
+      if ((m.fumbledUsd || 0) > 0 && m.biggestFumble) {
+        const f = m.biggestFumble;
+        slides.push({
+          id: "fumble",
+          theme: "navy",
+          html: `
+            <div class="slide-kicker">Left on the table</div>
+            <h2 class="display slide-title">You fumbled</h2>
+            <div class="ouch-panel">
+              <div class="giant" style="font-size:clamp(2.2rem,10vw,3.2rem)">${fmtUsd(m.fumbledUsd)}</div>
+              <div style="font-weight:900;margin-top:.3rem;color:#fff">left on the table</div>
+              <div style="margin-top:.65rem;font-weight:700;font-size:.78rem;opacity:.9;line-height:1.35">
+                ${f.ticker}: sold at ${fmtMc(f.exitMc)}, ATH ${fmtMc(f.athMc)} → ${fmtUsd(f.fumbledUsd)}
+              </div>
+            </div>
+            <p class="slide-joke">Only counted when you actually sold before ATH.</p>`,
+        });
+      } else if ((m.bestPnl || 0) > 0) {
+        slides.push({
+          id: "best",
+          theme: "yellow",
+          html: `
+            <div class="slide-kicker">Best bag</div>
+            <h2 class="display slide-title">Peak fill</h2>
+            <div class="screen-well">
+              <div class="token-glyph">$${(m.bestToken || "?").slice(0, 1)}</div>
+              <div class="giant" style="font-size:2.2rem">+${m.bestPnl} HYPE</div>
+              <div class="percentile">$${m.bestToken}</div>
+            </div>
+            <p class="slide-joke">Best realized coin in this scan.</p>`,
+        });
+      }
+
+      if ((m.bridges || 0) > 0) {
+        slides.push({
+          id: "bridges",
+          theme: "orange",
+          html: `
+            <div class="slide-kicker">Bridges</div>
+            <h2 class="display slide-title">HyperEVM ↔ Elysium</h2>
+            <div class="screen-well">
+              <div class="bridge">
+                <div class="bridge-node">Hyper<br/>EVM</div>
+                <div class="bridge-track"><div class="bridge-orb" id="bridgeOrb"></div></div>
+                <div class="bridge-node">Elysium</div>
+              </div>
+              <div class="giant" style="font-size:3rem">${m.bridges}</div>
+            </div>
+            <p class="slide-joke">${m.bridgeIn || 0} in · ${m.bridgeOut || 0} out · ${m.bridgeVolHype || 0} HYPE</p>`,
+          enhance: "bridge",
+        });
+      }
+
+      slides.push({
+        id: "hour",
+        theme: "lilac",
+        html: `
+          <div class="slide-kicker">Rhythm</div>
+          <h2 class="display slide-title">Peak hour</h2>
+          <div class="screen-well">
+            <div class="hour-dial" id="hourDial"></div>
+            <div class="percentile">${String(m.activeHour ?? 0).padStart(2, "0")}:00 UTC</div>
+          </div>
+          <p class="slide-joke">When most of your txs landed.</p>`,
+        enhance: "hour",
+      });
+
+      const proto = (m.protocols || []).slice(0, 4);
+      if (proto.length) {
+        slides.push({
+          id: "protocols",
+          theme: "green",
+          html: `
+            <div class="slide-kicker">Where</div>
+            <h2 class="display slide-title">Contracts</h2>
+            <div class="share-grid">
+              ${proto.map((p) => `
+                <div class="share-stat">
+                  <div class="lab">${p.name}</div>
+                  <div class="val">${p.txs}</div>
+                </div>`).join("")}
+            </div>
+            <p class="slide-joke">Counted from your txlist destinations + swap tags.</p>`,
+        });
+      }
+
+      slides.push({
+        id: "persona",
+        theme: "navy",
+        html: `
+          <div class="slide-kicker">Persona</div>
+          <div class="persona-card" id="personaCard">
+            <div class="confetti" id="confetti"></div>
+            <div class="persona-icon">${persona.icon}</div>
+            <div class="persona-name display">${persona.name}</div>
+            <p class="persona-line">${persona.line}</p>
+          </div>
+          <p class="slide-joke">Built from this wallet’s live ledger.</p>`,
+        enhance: "persona",
+      });
+
+      slides.push({
+        id: "share",
+        theme: "yellow",
+        html: `
+          <div class="slide-kicker">Summary</div>
+          <h2 class="display slide-title" style="font-size:1.35rem">${persona.name}</h2>
+          <div class="share-grid">
+            <div class="share-stat"><div class="lab">Tokens</div><div class="val">${m.uniqueMemes || 0}</div></div>
+            <div class="share-stat"><div class="lab">Net</div><div class="val ${m.netHype >= 0 ? "pos" : "neg"}">${m.netHype >= 0 ? "+" : ""}${m.netHype || 0} HYPE</div></div>
+            <div class="share-stat"><div class="lab">Win rate</div><div class="val">${m.winRate || 0}%</div></div>
+            <div class="share-stat"><div class="lab">Swaps</div><div class="val">${swaps}</div></div>
+            <div class="share-stat"><div class="lab">Rugs</div><div class="val neg">${m.rugsEaten || 0}</div></div>
+            <div class="share-stat"><div class="lab">Gas</div><div class="val">$${Number(m.gasUsd || 0).toFixed(2)}</div></div>
+          </div>
+          <div class="action-stack">
+            <button class="btn btn-black" type="button" data-action="again">Watch again</button>
+            <div class="action-row">
+              <button class="btn btn-ghost-dark" type="button" data-action="home">Back home</button>
+              <button class="btn btn-ghost-dark" type="button" data-action="board">Speed board</button>
+            </div>
+          </div>`,
+        enhance: "share",
+      });
+
+      return slides;
+    }
+
+    function renderSlide(i, animate = true) {
+      if (!SLIDES.length) SLIDES = buildSlides(WALLET);
+      const slide = SLIDES[i];
+      if (!slide) return;
+      $("#slideStack").innerHTML = `<div class="slide is-active">${slide.html}</div>`;
+      setTheme(slide.theme);
+      $("#slideIndexLabel").textContent = `${i + 1} / ${SLIDES.length}`;
+      buildProgress($("#storyProgress"), SLIDES.length, i);
+      enhanceSlide(slide, animate);
+      clickSfx();
+    }
+
+    function enhanceSlide(slide, animate) {
+      const reduced = state.reduced || !window.gsap;
+      const root = $(".slide.is-active");
+      const kind = slide.enhance;
+
+      if (kind === "activity") {
+        const grid = $("#ledGrid");
+        if (grid) {
+          grid.innerHTML = Array.from({ length: 40 }, () => `<div class="led-dot"></div>`).join("");
+          const dots = $$(".led-dot", grid);
+          let n = 0;
+          const iv = setInterval(() => {
+            if (n >= dots.length || state.view !== "story") { clearInterval(iv); return; }
+            dots[n++].classList.add("on");
+          }, 80);
+        }
+        const num = $("[data-count]", root);
+        if (num) countUp(num, +num.dataset.count, 900);
+      }
+      if (kind === "ledger") {
+        renderCoinLedger(root, "all");
+        const filters = root.querySelector("#coinFilters");
+        if (filters) {
+          filters.addEventListener("click", (e) => {
+            const btn = e.target.closest(".coin-filter");
+            if (!btn) return;
+            e.stopPropagation();
+            state.paused = true;
+            stopAutoplay();
+            $$(".coin-filter", filters).forEach(b => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            renderCoinLedger(root, btn.dataset.filter);
+            clickSfx();
+          });
+        }
+      }
+      if (kind === "pnl") drawPnl();
+      if (kind === "bridge" && !reduced) {
+        gsap.fromTo("#bridgeOrb", { left: "0%" }, { left: "100%", duration: 1.1, ease: "power2.inOut", repeat: 1, yoyo: true });
+      }
+      if (kind === "hour") {
+        const dial = $("#hourDial");
+        if (dial) {
+          dial.innerHTML = Array.from({ length: 24 }, (_, h) => {
+            const win = h === WALLET.activeHour;
+            const pressed = Math.abs(h - WALLET.activeHour) > 4;
+            return `<div class="hour-seg ${win ? "is-winner" : ""} ${pressed ? "is-pressed" : ""}">${h}</div>`;
+          }).join("");
+        }
+      }
+      if (kind === "persona") {
+        spawnConfetti();
+        const card = $("#personaCard");
+        if (card) {
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            card.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
+          });
+          card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+        }
+      }
+      if (kind === "share") {
+        $$("[data-action]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const a = btn.dataset.action;
+            if (a === "again") { goSlide(0); startAutoplay(); }
+            else if (a === "home") { stopAutoplay(); showView("landing"); }
+            else if (a === "board") { stopAutoplay(); refreshBoard(); showView("board"); }
+          });
+        });
+      }
+      if (animate && !reduced && window.gsap) {
+        gsap.fromTo(root, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" });
+      }
+    }
+
+    function countUp(el, target, ms) {
+      if (state.reduced || !window.gsap) {
+        el.textContent = target.toLocaleString();
+        return;
+      }
+      const obj = { v: 0 };
+      gsap.to(obj, {
+        v: target, duration: ms / 1000, ease: "power2.out",
+        onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString(); },
+        onComplete: () => { el.textContent = target.toLocaleString(); },
+      });
+    }
+
+    function drawPnl() {
+      const pts = (WALLET.pnlPoints && WALLET.pnlPoints.length >= 2)
+        ? WALLET.pnlPoints
+        : [0, WALLET.netHype || 0];
+      const w = 300, h = 140, pad = 8;
+      const min = Math.min(...pts), max = Math.max(...pts);
+      const span = max - min || 1;
+      const coords = pts.map((v, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return [x, y];
+      });
+      let d = `M ${coords[0][0]} ${coords[0][1]}`;
+      for (let i = 1; i < coords.length; i++) d += ` L ${coords[i][0]} ${coords[i][1]}`;
+      const path = $("#pnlPath");
+      if (!path) return;
+      path.setAttribute("d", d);
+      if (state.reduced || !window.gsap) return;
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+      gsap.to(path, { strokeDashoffset: 0, duration: 1, ease: "power2.inOut" });
+    }
+
+    function spawnConfetti() {
+      const box = $("#confetti");
+      if (!box) return;
+      const colors = ["#FFD56A", "#5EFFC3", "#5B8CFF", "#7DF0FF", "#FF6B7A"];
+      box.innerHTML = "";
+      for (let i = 0; i < 14; i++) {
+        const s = document.createElement("div");
+        s.className = "sphere";
+        const size = 6 + Math.random() * 10;
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.top = `${Math.random() * 100}%`;
+        s.style.background = colors[i % colors.length];
+        s.style.color = colors[i % colors.length];
+        s.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        box.appendChild(s);
+        if (window.gsap && !state.reduced) {
+          gsap.to(s, {
+            y: (Math.random() - 0.5) * 40,
+            x: (Math.random() - 0.5) * 28,
+            rotation: Math.random() * 180,
+            duration: 2 + Math.random(),
+            yoyo: true,
+            repeat: -1,
+            ease: "sine.inOut",
+          });
+        }
+      }
+    }
+
+    let sprinkleIv = null;
+    function burstSprinkles(count = 36, { linger = false } = {}) {
+      const layer = $("#sprinkles");
+      if (!layer || state.reduced) return;
+      const colors = ["#FFD56A", "#7DF0FF", "#5EFFC3", "#5B8CFF", "#FFB070", "#C9B6FF", "#FF6B7A"];
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("span");
+        const kind = Math.random();
+        s.className = `sprinkle${kind > 0.66 ? " is-round" : kind > 0.33 ? " is-diamond" : ""}`;
+        const size = 4 + Math.random() * 7;
+        const color = colors[i % colors.length];
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.background = color;
+        s.style.color = color;
+        s.style.setProperty("--drift", `${(Math.random() - 0.5) * 160}px`);
+        s.style.animationDuration = `${1.6 + Math.random() * 2.2}s`;
+        s.style.animationDelay = `${Math.random() * 0.35}s`;
+        layer.appendChild(s);
+        s.addEventListener("animationend", () => s.remove(), { once: true });
+      }
+      if (linger && !sprinkleIv) {
+        sprinkleIv = setInterval(() => burstSprinkles(8), 900);
+      }
+    }
+    function stopSprinkles() {
+      if (sprinkleIv) clearInterval(sprinkleIv);
+      sprinkleIv = null;
+      const layer = $("#sprinkles");
+      if (layer) layer.innerHTML = "";
+    }
+
+    function goSlide(i) {
+      if (!SLIDES.length) SLIDES = buildSlides(WALLET);
+      if (i < 0 || i >= SLIDES.length) return;
+      state.slide = i;
+      state.progress = 0;
+      renderSlide(i);
+    }
+    function nextSlide() {
+      if (state.slide >= SLIDES.length - 1) { stopAutoplay(); return; }
+      goSlide(state.slide + 1);
+    }
+    function prevSlide() {
+      if (state.slide <= 0) return;
+      goSlide(state.slide - 1);
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      state.paused = false;
+      const DURATION = 4500;
+      const start = performance.now();
+      function frame(now) {
+        if (state.view !== "story" || state.paused) return;
+        const t = Math.min(1, (now - start) / DURATION);
+        state.progress = t;
+        const fill = $(".progress-seg.is-active .fill");
+        if (fill) fill.style.width = `${t * 100}%`;
+        if (t >= 1) { nextSlide(); if (state.slide < SLIDES.length - 1) startAutoplay(); return; }
+        state.autoTimer = requestAnimationFrame(frame);
+      }
+      state.autoTimer = requestAnimationFrame(frame);
+    }
+    function stopAutoplay() {
+      if (state.autoTimer) cancelAnimationFrame(state.autoTimer);
+      state.autoTimer = null;
+    }
+
+    function isAddress(v) {
+      return /^0x[a-fA-F0-9]{40}$/.test((v || "").trim());
+    }
+
+    function applyWallet(wallet) {
+      WALLET = summarizeWallet({ ...wallet });
+      SLIDES = buildSlides(WALLET);
+      const input = $("#walletInput");
+      if (input && wallet.address) input.value = wallet.address;
+      return WALLET;
+    }
+
+    async function fetchLiveWrap(address) {
+      const res = await fetch(`${WRAP_API}/${address}`, { headers: { Accept: "application/json" } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.wallet) {
+        throw new Error(data.error || `Wrap failed (${res.status})`);
+      }
+      return data.wallet;
+    }
+
+    function previewSkeletonHTML(addressHint = "scanning…") {
+      return `
+        <div class="slide is-active preview-live">
+          <div class="slide-kicker">Live scan</div>
+          <div class="sk sk-title"></div>
+          <p class="preview-meta">${addressHint}</p>
+          <div class="sk sk-line"></div>
+          <div class="sk sk-line short"></div>
+          <div class="sk-grid">
+            <div class="sk sk-card"></div><div class="sk sk-card"></div>
+            <div class="sk sk-card"></div><div class="sk sk-card"></div>
+            <div class="sk sk-card"></div><div class="sk sk-card"></div>
+          </div>
+          <div class="sk sk-btn"></div>
+        </div>`;
+    }
+
+    function previewLiveHTML(w) {
+      const top = (w.coins || []).slice(0, 4);
+      const coinBits = top.map((c) => {
+        const pnl = c.realizedPnlHype || 0;
+        const sign = pnl > 0 ? "+" : "";
+        return `<div class="share-stat"><div class="lab">${c.ticker}</div><div class="val ${pnl >= 0 ? "pos" : "neg"}">${sign}${pnl}</div></div>`;
+      }).join("");
+      const swaps = w.swaps ?? w.ascendSwaps ?? 0;
+      return `
+        <div class="slide is-active preview-live">
+          <div class="slide-kicker">Live report · ${w.short}</div>
+          <h2 class="display slide-title" style="font-size:1.35rem">${w.persona?.name || "Elysium wallet"}</h2>
+          <p class="preview-meta">${w.txCount || 0} txs · ${swaps} swaps · ${w.uniqueMemes || 0} tokens · gas $${Number(w.gasUsd || 0).toFixed(2)}</p>
+          <div class="wl-strip">
+            <div class="wl-cell win"><div class="lab">Wins</div><div class="val">${w.wins || 0}</div></div>
+            <div class="wl-cell loss"><div class="lab">Losses</div><div class="val">${w.losses || 0}</div></div>
+            <div class="wl-cell fumble"><div class="lab">Net</div><div class="val">${w.netHype >= 0 ? "+" : ""}${w.netHype || 0}</div></div>
+          </div>
+          <div class="share-grid">
+            <div class="share-stat"><div class="lab">Win rate</div><div class="val">${w.winRate || 0}%</div></div>
+            <div class="share-stat"><div class="lab">Rugs</div><div class="val neg">${w.rugsEaten || 0}</div></div>
+            <div class="share-stat"><div class="lab">Peak hour</div><div class="val">${String(w.activeHour ?? 0).padStart(2,"0")}:00</div></div>
+            <div class="share-stat"><div class="lab">Bridges</div><div class="val">${w.bridges || 0}</div></div>
+          </div>
+          ${coinBits ? `<div class="share-grid" style="margin-top:.1rem">${coinBits}</div>` : ""}
+          <div class="action-stack">
+            <button class="btn btn-black" type="button" id="btnPreviewPlay">Watch year (${SLIDES.length || "…"} slides)</button>
+          </div>
+        </div>`;
+    }
+
+    function setPreviewLoading(address) {
+      const phone = $("#previewPhone");
+      const stack = $("#previewStack");
+      if (!phone || !stack) return;
+      phone.classList.add("is-loading");
+      const short = isAddress(address)
+        ? `${address.slice(0, 6)}…${address.slice(-4)}`
+        : "paste a wallet";
+      stack.innerHTML = previewSkeletonHTML(`scanning ${short} on explorer`);
+      buildProgress($("#previewProgress"), 8, 0);
+      const nowPlaying = document.querySelector(".now-playing");
+      if (nowPlaying) nowPlaying.textContent = `SCANNING ${short}`;
+    }
+
+    function setPreviewLive(w) {
+      const phone = $("#previewPhone");
+      const stack = $("#previewStack");
+      if (!phone || !stack) return;
+      phone.classList.remove("is-loading");
+      stack.innerHTML = previewLiveHTML(w);
+      buildProgress($("#previewProgress"), Math.max(SLIDES.length, 1), Math.max(SLIDES.length - 1, 0));
+      const play = $("#btnPreviewPlay");
+      if (play) {
+        play.addEventListener("click", () => startStory(false));
+      }
+    }
+
+    function setLoadProgress(pct, detail, stage) {
+      const p = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      const pctEl = $("#loadPct");
+      const detailEl = $("#loadDetail");
+      const stageEl = $("#loadStage");
+      const bar = $("#loadBarFill");
+      if (pctEl) pctEl.textContent = `${p}%`;
+      if (detailEl && detail) detailEl.textContent = detail;
+      if (stageEl && stage) {
+        const labels = {
+          start: "booting scan",
+          transfers: "token transfers",
+          txs: "transaction list",
+          hypersync: "hypersync pull",
+          ledger: "pairing buys / sells",
+          prices: "live prices",
+          ath: "token ATH candles",
+          pnl: "PnL + fumbles",
+          done: "ready",
+          error: "failed",
+          idle: "waiting",
+        };
+        stageEl.textContent = labels[stage] || stage;
+      }
+      if (bar) bar.style.width = `${p}%`;
+    }
+
+    function startStory(forceRescan = false) {
+      const inputVal = ($("#walletInput")?.value || "").trim();
+      if (!isAddress(inputVal)) {
+        setPreviewLoading("");
+        $("#previewStack").innerHTML = previewSkeletonHTML("Paste a valid 0x address");
+        return;
+      }
+
+      showView("loading");
+      setPreviewLoading(inputVal);
+      const short = `${inputVal.slice(0, 6)}…${inputVal.slice(-4)}`;
+      setLoadProgress(2, `full history ${short} · from block 0`, "start");
+      burstSprinkles(28, { linger: true });
+
+      const qs = forceRescan ? `?t=${Date.now()}` : "";
+      let settled = false;
+      let pollIv = null;
+
+      function finishOk(wallet) {
+        if (settled) return;
+        settled = true;
+        if (pollIv) clearInterval(pollIv);
+        stopSprinkles();
+        burstSprinkles(48);
+        const live = applyWallet(wallet);
+        setPreviewLive(live);
+        hydrateLanding(live);
+        refreshBoard();
+        refreshStats();
+        const ms = wallet.durationMs ? `${(wallet.durationMs / 1000).toFixed(1)}s` : "live";
+        setLoadProgress(100, `${live.uniqueMemes} tokens · ${live.txCount} txs · ${ms}`, "done");
+        setTimeout(() => {
+          showView("story");
+          goSlide(0);
+          startAutoplay();
+          burstSprinkles(24);
+        }, 220);
+      }
+
+      function finishErr(msg) {
+        if (settled) return;
+        settled = true;
+        if (pollIv) clearInterval(pollIv);
+        stopSprinkles();
+        setLoadProgress(100, msg, "error");
+        setPreviewLoading(inputVal);
+        $("#previewStack").innerHTML = previewSkeletonHTML(msg);
+        setTimeout(() => showView("landing"), 1600);
+      }
+
+      // Real preloader: poll scan stages while the full wrap request runs.
+      pollIv = setInterval(async () => {
+        if (settled) return;
+        try {
+          const res = await fetch(`${WRAP_API}/${inputVal}/progress`, {
+            headers: { Accept: "application/json" },
+            cache: "no-store",
+          });
+          const p = await res.json();
+          if (!p?.ok) return;
+          setLoadProgress(p.pct, p.detail, p.stage);
+          const nowPlaying = document.querySelector(".now-playing");
+          if (nowPlaying) nowPlaying.textContent = `SCAN · ${Math.round(p.pct || 0)}%`;
+        } catch (_) { /* keep last stage */ }
+      }, 450);
+
+      fetch(`${WRAP_API}/${inputVal}${qs}`, { headers: { Accept: "application/json" } })
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok || !data.wallet) {
+            throw new Error(data.error || `Wrap failed (${res.status})`);
+          }
+          finishOk(data.wallet);
+        })
+        .catch((err) => finishErr(err.message || "Wrap failed"));
+    }
+
+    function renderBoard(tab = "fumbles") {
+      const list = BOARD[tab] || [];
+      const box = $("#boardList");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<div class="board-desc" style="padding:1rem 0">No live wraps yet — wrap a wallet to fill the board.</div>`;
+        return;
+      }
+      box.innerHTML = list.map((row, i) => `
+        <div class="board-row ${i === 0 ? "is-1" : ""}" ${row.address ? `data-address="${row.address}"` : ""}>
+          <div class="board-rank" aria-label="Rank ${i + 1}">${i + 1}</div>
+          <div>
+            <div class="board-addr">${row.addr}</div>
+            <div class="board-desc">${row.desc}</div>
+          </div>
+          <div class="board-val">${row.val}</div>
+        </div>
+      `).join("");
+    }
+
+    async function refreshBoard() {
+      try {
+        const res = await fetch("/api/board", { headers: { Accept: "application/json" } });
+        const data = await res.json();
+        if (data.ok && data.lists) BOARD = data.lists;
+      } catch (_) { /* keep last board */ }
+      const active = document.querySelector(".tab.is-active");
+      renderBoard(active?.dataset.tab || "fumbles");
+    }
+
+    async function refreshStats() {
+      try {
+        const res = await fetch("/api/stats", { headers: { Accept: "application/json" } });
+        const data = await res.json();
+        const wrapped = $("#walletsWrapped");
+        if (wrapped && data.ok) wrapped.textContent = Number(data.walletsWrapped || 0).toLocaleString("en-US");
+      } catch (_) { /* ignore */ }
+    }
+
+    function hydrateLanding(w = WALLET) {
+      const nowPlaying = $("#nowPlaying") || document.querySelector(".now-playing");
+      if (nowPlaying) nowPlaying.textContent = `LIVE · ${w.short || "wallet"}`;
+      const heroSub = $("#heroSub") || document.querySelector(".hero-sub");
+      if (heroSub && (w.uniqueMemes || w.txCount)) {
+        heroSub.textContent = `${w.short} · ${w.uniqueMemes} tokens · ${w.wins || 0}W/${w.losses || 0}L · net ${w.netHype >= 0 ? "+" : ""}${w.netHype} HYPE · scanned from explorer.`;
+      }
+      const caText = $("#caText");
+      if (caText) {
+        caText.textContent = ` · ${w.short || "live"} · ${w.txCount || 0} txs · HYPE $${Number(w.hypeUsd || 0).toFixed(2)}`;
+      }
+      if (w.uniqueMemes || w.txCount) setPreviewLive(w);
+    }
+
+    async function bootLive() {
+      const input = $("#walletInput");
+      const addr = (input?.value || "").trim();
+      setPreviewLoading(addr);
+      renderBoard("worst");
+      refreshStats();
+      refreshBoard();
+
+      if (!isAddress(addr)) {
+        $("#previewStack").innerHTML = previewSkeletonHTML("Paste a wallet to scan");
+        return;
+      }
+
+      try {
+        const wallet = await fetchLiveWrap(addr);
+        const live = applyWallet(wallet);
+        hydrateLanding(live);
+        refreshBoard();
+        refreshStats();
+      } catch (err) {
+        $("#previewStack").innerHTML = previewSkeletonHTML(err.message || "Scan failed — tap Wrap");
+      }
+    }
+    bootLive();
+
+    $$(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        $$(".tab").forEach(t => t.classList.remove("is-active"));
+        tab.classList.add("is-active");
+        renderBoard(tab.dataset.tab);
+        clickSfx();
+      });
+    });
+
+    /* Mobile full-screen hamburger nav */
+    const topbar = $("#topbar");
+    const navToggle = $("#navToggle");
+    const siteNav = $("#siteNav");
+    function setNavOpen(open) {
+      topbar.classList.toggle("is-open", open);
+      document.body.classList.toggle("nav-open", open);
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      document.body.style.overflow = open ? "hidden" : "";
+      if (open) {
+        const first = siteNav.querySelector("button");
+        if (first) first.focus({ preventScroll: true });
+      }
+    }
+    function closeNav() { setNavOpen(false); }
+    navToggle.addEventListener("click", () => setNavOpen(!topbar.classList.contains("is-open")));
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 768) closeNav();
+    });
+
+    $("#btnWrap").addEventListener("click", () => startStory(false));
+    $("#btnSample").addEventListener("click", () => startStory(true));
+    $("#btnSpeedBoard").addEventListener("click", () => {
+      closeNav();
+      stopAutoplay();
+      refreshBoard();
+      showView("board");
+    });
+    $("#brandHome").addEventListener("click", (e) => {
+      e.preventDefault();
+      closeNav();
+      stopAutoplay();
+      showView("landing");
+    });
+    $("#btnBackHome").addEventListener("click", () => showView("landing"));
+    $("#btnExitStory").addEventListener("click", () => { stopAutoplay(); showView("landing"); });
+    $("#btnPause").addEventListener("click", () => {
+      state.paused = !state.paused;
+      if (!state.paused) startAutoplay();
+      else stopAutoplay();
+    });
+    $("#btnHow").addEventListener("click", () => {
+      closeNav();
+      $("#howModal").classList.add("is-open");
+    });
+    $("#howClose").addEventListener("click", () => $("#howModal").classList.remove("is-open"));
+    $("#howModal").addEventListener("click", (e) => {
+      if (e.target === $("#howModal")) $("#howModal").classList.remove("is-open");
+    });
+    $("#btnSfx").addEventListener("click", () => {
+      state.sfx = !state.sfx;
+      $("#btnSfx").classList.toggle("is-on", state.sfx);
+      clickSfx();
+    });
+    $("#btnCopyCa").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(WALLET.address || SITE.demoAddress);
+        $("#btnCopyCa").textContent = "Copied";
+        setTimeout(() => { $("#btnCopyCa").textContent = "Copy CA"; }, 1200);
+      } catch (_) {
+        $("#btnCopyCa").textContent = "Copied";
+      }
+    });
+    $("#btnBuy").addEventListener("click", () => {
+      const addr = WALLET.address || ($("#walletInput")?.value || "").trim();
+      const url = isAddress(addr)
+        ? `${SITE.explorer}/address/${addr}`
+        : SITE.explorer;
+      window.open(url, "_blank", "noopener");
+    });
+
+    $("#tapNext").addEventListener("click", (e) => { e.stopPropagation(); nextSlide(); startAutoplay(); });
+    $("#tapPrev").addEventListener("click", (e) => { e.stopPropagation(); prevSlide(); startAutoplay(); });
+
+    const phone = $("#storyPhone");
+    let hold = null, holding = false;
+    phone.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".btn") || e.target.closest(".action-stack") || e.target.closest(".coin-filter") || e.target.closest(".coin-ledger")) return;
+      holding = false;
+      hold = setTimeout(() => { holding = true; state.paused = true; stopAutoplay(); }, 180);
+    });
+    function endHold() {
+      clearTimeout(hold);
+      if (holding && state.view === "story") {
+        holding = false; state.paused = false; startAutoplay();
+      }
+    }
+    phone.addEventListener("pointerup", endHold);
+    phone.addEventListener("pointercancel", endHold);
+    phone.addEventListener("pointerleave", () => { clearTimeout(hold); if (holding) endHold(); });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (topbar.classList.contains("is-open")) { closeNav(); return; }
+        if ($("#howModal").classList.contains("is-open")) {
+          $("#howModal").classList.remove("is-open");
+          return;
+        }
+        if (state.view === "story") { stopAutoplay(); showView("landing"); }
+        return;
+      }
+      if (state.view !== "story") return;
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); startAutoplay(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); startAutoplay(); }
+    });
+
+    if (window.gsap && !state.reduced) {
+      gsap.from(".hero-copy > *", { opacity: 0, y: 16, duration: 0.4, stagger: 0.05, ease: "power2.out" });
+      gsap.from("#previewPhone", { opacity: 0, y: 20, duration: 0.45, delay: 0.12, ease: "power2.out" });
+    }
+  </script>
+</body>
+</html>
