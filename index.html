@@ -7,7 +7,7 @@
   <meta name="site-kind" content="software" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta name="build" content="wrap-modal-v1" />
+  <meta name="build" content="wrap-modal-v2" />
   <title>Elysium Wrapped 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -439,84 +439,116 @@
     .view { display: none; flex: 1; }
     .view.is-active { display: flex; flex-direction: column; }
 
-    /* Story as centered modal over blurred page */
+    /* Story as centered modal — blur lives on ::before so the card stays sharp */
     #viewStory {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 60;
-      flex: none;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      z-index: 80;
+      flex: none !important;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
-      background: rgba(10, 10, 26, 0.42);
+      padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(0.75rem, env(safe-area-inset-bottom));
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      isolation: isolate;
+    }
+    #viewStory::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: rgba(10, 10, 26, 0.48);
       backdrop-filter: blur(22px) saturate(130%);
       -webkit-backdrop-filter: blur(22px) saturate(130%);
+      pointer-events: none;
     }
     #viewStory.is-active {
-      display: flex;
+      display: flex !important;
       flex-direction: column;
-      animation: storyModalIn 280ms cubic-bezier(.22,1,.36,1) both;
+      animation: storyModalIn 240ms ease-out both;
     }
     @keyframes storyModalIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
     #viewStory .stage-wrap {
+      position: relative;
+      z-index: 1;
       flex: 0 1 auto;
-      width: 100%;
+      width: min(100%, 440px);
       max-width: 440px;
+      max-height: 100%;
       padding: 0 !important;
+      margin: 0 auto;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.85rem;
-      filter: none;
+      gap: 0.75rem;
+      filter: none !important;
       transform: none;
+      pointer-events: auto;
     }
     #viewStory #storyPhone {
       width: min(100%, 420px);
-      height: min(84dvh, 780px);
-      max-height: 820px;
+      height: min(78svh, 740px);
+      max-height: min(78svh, 740px);
       border-radius: 32px !important;
       border: 3px solid var(--ink) !important;
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.38) !important;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.45) !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       filter: none !important;
-      transform: scale(1);
-      animation: storyCardIn 360ms cubic-bezier(.22,1,.36,1) both;
+      transform-origin: center center;
+      animation: storyCardIn 420ms cubic-bezier(.22,1,.36,1) both;
       isolation: isolate;
-      z-index: 1;
+      z-index: 2;
+      flex-shrink: 0;
+      background: var(--phone-bg) !important;
     }
     @keyframes storyCardIn {
-      from { opacity: 0; transform: translateY(18px) scale(0.94); }
-      to { opacity: 1; transform: none; }
+      from { opacity: 0; transform: translateY(28px) scale(0.88); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     #viewStory .shake-tip {
+      position: relative;
+      z-index: 2;
       color: #fff;
-      text-shadow: 0 1px 8px rgba(0,0,0,.35);
+      text-shadow: 0 1px 8px rgba(0,0,0,.45);
       margin: 0;
     }
     body.story-modal-open {
-      overflow: hidden;
+      overflow: hidden !important;
     }
-    body.story-modal-open #app {
+    body.story-modal-open #app,
+    body.story-modal-open .plaster {
       pointer-events: none;
+      filter: blur(10px) saturate(0.9);
+      transform: scale(1.01);
     }
     @media (max-width: 559px) {
-      #viewStory { padding: 0.65rem; }
+      #viewStory { padding: 0.5rem; }
       #viewStory #storyPhone {
         width: 100%;
-        height: min(86dvh, 760px);
+        height: min(80svh, 720px);
+        max-height: min(80svh, 720px);
         border-radius: 26px !important;
       }
-      #viewStory .stage-wrap { padding: 0 !important; }
+      #viewStory .stage-wrap { padding: 0 !important; max-width: 100%; }
     }
     @media (min-width: 960px) {
       #viewStory #storyPhone {
         width: min(100%, 440px);
-        height: min(86dvh, 820px);
+        height: min(82svh, 780px);
+        max-height: min(82svh, 780px);
       }
     }
 
@@ -651,7 +683,7 @@
         height: min(74dvh, 640px);
         box-shadow: 4px 4px 0 var(--ink);
       }
-      #viewStory .stage-wrap { padding: 0.65rem 0.75rem 1rem !important; }
+      #viewStory .stage-wrap { padding: 0 !important; }
     }
     @media (min-width: 960px) {
       .phone { height: min(78dvh, 700px); }
@@ -3011,7 +3043,7 @@
           }
           setTimeout(() => {
             showView("story");
-            goSlide(0);
+            goSlide(0, { shake: false });
             startAutoplay();
           }, 220);
         }
